@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Form, Button } from "react-bootstrap";
 
 export default function CategoryForm({ categories, onAdd }) {
   const [name, setName] = useState("");
   const [parentId, setParentId] = useState("");
+
+  // Reset parentId if the selected parent category no longer exists
+  useEffect(() => {
+    if (parentId && !categories.find((cat) => cat.id === parentId)) {
+      setParentId("");
+    }
+  }, [categories, parentId]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -11,16 +18,19 @@ export default function CategoryForm({ categories, onAdd }) {
 
     onAdd({
       id: Date.now(),
-      name,
+      name: name.trim(),
       parentId: parentId || null,
     });
+
+    // Reset form fields
     setName("");
     setParentId("");
   };
 
   const handleNameChange = (e) => {
     const value = e.target.value;
-    if (/^[A-Za-z\s]*$/.test(value)) {
+    // Allow letters and spaces only
+    if (/^[A-Za-z\s]*$/.test(value) || value === "") {
       setName(value);
     }
   };
